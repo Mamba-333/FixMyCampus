@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: fixmycampus
+    runtime: python
+    buildCommand: ""
+    startCommand: python3 app.py

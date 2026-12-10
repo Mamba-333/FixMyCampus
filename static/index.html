@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixMyCampus — Campus Fault Reporting &amp; Routing Portal</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FixMyCampus</h1>
+          <p>FET, JAIN (Deemed to be University) &bull; IPS Project by Mithesh M P (26BTRCF029)</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="report">Report a Fault</button>
+        <button class="tab-btn" data-tab="track">Track Complaints</button>
+        <button class="tab-btn" data-tab="dept">Department Desk</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live KPI Bar -->
+    <section class="stats-grid" aria-label="Live complaint summary">
+      <div class="stat-card">
+        <span class="stat-label">Total Reports</span>
+        <strong class="stat-value" id="stat-total">0</strong>
+      </div>
+      <div class="stat-card crit">
+        <span class="stat-label">Active Critical</span>
+        <strong class="stat-value" id="stat-critical">0</strong>
+      </div>
+      <div class="stat-card open">
+        <span class="stat-label">Open Queue</span>
+        <strong class="stat-value" id="stat-open">0</strong>
+      </div>
+      <div class="stat-card prog">
+        <span class="stat-label">In Progress</span>
+        <strong class="stat-value" id="stat-progress">0</strong>
+      </div>
+      <div class="stat-card res">
+        <span class="stat-label">Resolved</span>
+        <strong class="stat-value" id="stat-resolved">0</strong>
+      </div>
+    </section>
+
+    <!-- TAB 1: REPORT A FAULT -->
+    <section id="tab-report" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>Report a Campus Fault or Complaint</h2>
+          <p>Submit an issue with severity, impact conditions, and optional photo evidence. It is automatically pushed to the right university department.</p>
+        </div>
+
+        <div id="submit-banner" class="banner hidden"></div>
+
+        <form id="report-form" enctype="multipart/form-data">
+          <div class="form-grid">
+            <div class="field">
+              <label for="reporter_name">Your Name *</label>
+              <input id="reporter_name" name="reporter_name" type="text" placeholder="e.g., RAJ" required>
+            </div>
+            <div class="field">
+              <label for="reporter_role">Role</label>
+              <select id="reporter_role" name="reporter_role">
+                <option>Student</option>
+                <option>Faculty</option>
+                <option>Staff</option>
+                <option>Visitor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contact">Email / Phone (for updates)</label>
+              <input id="contact" name="contact" type="text" placeholder="e.g., 26BTRCFXXX@campus.edu">
+            </div>
+            <div class="field">
+              <label for="location">Exact Campus Location *</label>
+              <input id="location" name="location" type="text" placeholder="e.g., Path beside Filtration Bay, FET Block" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="category">Fault Category (Auto-Routes Directly to Department)</label>
+            <select id="category" name="category"></select>
+            <div id="route-preview" class="route-pill"></div>
+          </div>
+
+          <div class="field">
+            <label>How Bad Is the Issue? (Tick Severity) *</label>
+            <div class="sev-grid">
+              <label class="sev-card">
+                <input type="radio" name="severity" value="Critical">
+                <div class="sev-inner crit">
+                  <strong>Critical</strong>
+                  <span>Immediate danger / injury / major hazard</span>
+                </div>
+              </label>
+              <label class="sev-card">
+                <input type="radio" name="severity" value="High">
+                <div class="sev-inner high">
+                  <strong>High</strong>
+                  <span>Urgent safety risk / major disruption</span>
+                </div>
+              </label>
+              <label class="sev-card">
+                <input type="radio" name="severity" value="Medium" checked>
+                <div class="sev-inner med">
+                  <strong>Medium</strong>
+                  <span>Daily inconvenience / partial fault</span>
+                </div>
+              </label>
+              <label class="sev-card">
+                <input type="radio" name="severity" value="Low">
+                <div class="sev-inner low">
+                  <strong>Low</strong>
+                  <span>Minor / cosmetic issue</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Tick Any Impact Conditions (Optional)</label>
+            <div class="check-grid">
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Slip / injury hazard"> Slip / injury hazard</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Electrical / shock risk"> Electrical / shock risk</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Water wastage / flooding"> Water wastage / flooding</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Blocks path / access"> Blocks path / access</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Disrupts classes / labs"> Disrupts classes / labs</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Affects many students"> Affects many students</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Health / hygiene issue"> Health / hygiene issue</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Foul smell / insects"> Foul smell / insects</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Poor lighting at night"> Poor lighting at night</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Equipment / property damage"> Equipment / property damage</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="Ongoing > 1 day"> Ongoing &gt; 1 day</label>
+              <label class="check-pill"><input type="checkbox" name="impact_tags" value="No warning sign"> No warning sign</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="description">What did you observe? *</label>
+            <textarea id="description" name="description" rows="3" maxlength="500" placeholder="Describe what you saw, heard, or experienced..." required></textarea>
+            <div id="char-count" class="char-count">0 / 500 characters</div>
+          </div>
+
+          <div class="field">
+            <label>Attach Photo Evidence (Optional — PNG, JPG, WEBP, GIF up to 5 MB)</label>
+            <div id="drop-zone" class="drop-zone">
+              <input id="photo-input" name="photo" type="file" accept="image/*">
+              <div class="drop-text">
+                <strong>Click to choose a photo</strong> or drag and drop here
+                <span id="photo-name">No file selected</span>
+              </div>
+              <img id="photo-preview" class="upload-preview hidden" alt="Photo preview">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn-primary">Submit &amp; Push Directly to Department</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Connected University Departments (12 Active Desks)</h2>
+          <p>Click any department card to jump straight to its live complaint queue.</p>
+        </div>
+        <div id="dept-directory" class="dept-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRACK COMPLAINTS -->
+    <section id="tab-track" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Track Campus Complaints</h2>
+          <p>Search by Ticket ID (e.g., <code>CMP-1001</code>), location, or department. Click any attached photo to enlarge.</p>
+        </div>
+        <div class="toolbar">
+          <input id="track-search" type="text" placeholder="Search ticket ID, location, or department..." class="search-input">
+          <button id="track-clear" class="btn-outline" type="button">Clear</button>
+        </div>
+        <div id="track-list" class="ticket-cards"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEPARTMENT DESK -->
+    <section id="tab-dept" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Department Action Dashboard</h2>
+          <p>Complaints are sorted automatically with <strong>Open</strong> and <strong>Critical</strong> issues at the top.</p>
+        </div>
+        <div class="toolbar">
+          <div class="filter-group">
+            <select id="filter-dept"></select>
+            <select id="filter-sev">
+              <option value="All">All Severities</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="filter-status">
+              <option value="All">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <button id="dept-reset" class="btn-outline" type="button">Reset</button>
+          </div>
+          <a id="export-csv-btn" href="/api/export.csv" class="btn-outline">Export CSV</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Location &amp; Details</th>
+                <th>Photo</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Department Action</th>
+              </tr>
+            </thead>
+            <tbody id="dept-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lightbox-img" src="" alt="Enlarged fault photo">
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    FixMyCampus &bull; Python REST API + SQLite Backend &bull; HTML5 / CSS3 / JavaScript SPA Frontend
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

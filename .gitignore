@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+campus_faults.db
+uploads/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
